@@ -1,0 +1,24 @@
+{
+  "name": "open-space-transfer",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "db:reset": "node db/reset.js",
+    "db:seed": "node db/seed.js",
+    "backend:dev": "npm --prefix backend run dev",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build",
+    "test:db": "vitest run tests/db.test.js",
+    "test:backend": "vitest run",
+    "test:frontend": "npm --prefix frontend test",
+    "test": "vitest run && npm --prefix frontend test"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0",
+    "vitest": "^2.1.8"
+  }
+}
