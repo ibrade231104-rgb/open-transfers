@@ -33,6 +33,7 @@ export default function TransferScreen({
   const [recipientWallet, setRecipientWallet] = useState('1000000002');
   const [amountInput, setAmountInput] = useState('');
   const [narration, setNarration] = useState('');
+  const [simulateFailure, setSimulateFailure] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
 
   // FORM | CONFIRM | PROCESSING | PENDING_CONFIRMATION | SUCCESSFUL | FAILED
@@ -185,9 +186,10 @@ export default function TransferScreen({
     }
   }
 
-  async function executeSend(record) {
+  async function executeSend(record, simOverride = undefined) {
     if (submittingRef.current) return;
     submittingRef.current = true;
+    const activeSim = simOverride !== undefined ? simOverride : simulateFailure;
 
     // Save key and payload in sessionStorage BEFORE sending
     savePendingTransfer(record);
@@ -203,6 +205,7 @@ export default function TransferScreen({
         idempotencyKey: record.idempotencyKey,
         payload: record.payload,
         timeoutMs: requestTimeoutMs,
+        ...(activeSim ? { simulateFailure: activeSim } : {}),
       });
 
       if (!mountedRef.current) return;
@@ -273,8 +276,9 @@ export default function TransferScreen({
   function handleRetrySameKey() {
     if (!pending?.idempotencyKey) return;
     if (pollTimerRef.current) clearTimeout(pollTimerRef.current);
-    // Reuses the EXACT same key — never creates a new key for the same transfer
-    executeSend(pending);
+    // Clear simulation on manual retry so the recovered retry runs normally with the SAME key
+    setSimulateFailure('');
+    executeSend(pending, '');
   }
 
   function handleCheckStatusAgain() {
@@ -428,6 +432,7 @@ export default function TransferScreen({
       {stage === 'PROCESSING' && pending && (
         <section className="status-panel status-processing" role="status">
           <span className="badge badge-processing">Processing</span>
+          <div className="spinner" aria-hidden="true" />
           <h2>Processing transfer...</h2>
           <p>{statusMessage}</p>
           <p className="meta">

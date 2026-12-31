@@ -33,18 +33,24 @@ export async function submitTransferRequest({
   idempotencyKey,
   payload,
   timeoutMs = 8000,
+  simulateFailure = null,
 }) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
+  const headers = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`,
+    'Idempotency-Key': idempotencyKey,
+  };
+  if (simulateFailure) {
+    headers['X-Simulate-Failure'] = simulateFailure;
+  }
+
   try {
     const res = await fetch('/transfers', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-        'Idempotency-Key': idempotencyKey,
-      },
+      headers,
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
